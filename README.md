@@ -103,11 +103,19 @@ For DeepLearning projects, reusable shells are exported via `lib.mkCudaPythonShe
 
 # Install
 
-1. ```sudo ln -s ~/nixos-config /etc/nixos```
-2. ```sudo nixos-rebuild switch --flake```
-3. ```nix-shell -p pre-commit --run "pre-commit install"```
-4. ```pre-commit install```
-5. ```bash run_stow.sh```
+`local.nix` (host IPs, NAS paths, …) is encrypted with [git-crypt](https://github.com/AGWA/git-crypt). It must be unlocked before the first `nixos-rebuild`, otherwise Nix tries to import the encrypted blob and the build fails. git-crypt itself is only installed by this config, so on a fresh system it has to come from a temporary `nix shell`:
+
+1. ```git clone <repo> ~/nixos-config && cd ~/nixos-config```
+2. ```nix shell nixpkgs#git-crypt``` (opens a shell with git-crypt; run all remaining steps in it)
+3. ```git-crypt unlock /path/to/nixos-config.git-crypt.key```
+4. ```sudo ln -s ~/nixos-config /etc/nixos```
+5. ```sudo nixos-rebuild switch --flake .```
+6. ```nix-shell -p pre-commit --run "pre-commit install"```
+7. ```bash run_stow.sh```
+
+Until the first switch has installed git-crypt system-wide, plain `git status`/`git checkout` outside that shell fail with `git-crypt: command not found`.
+
+Without the key: replace `local.nix` with a copy of `local.example.nix` and fill in your own values.
 
 # Common Commands
 
