@@ -19,6 +19,7 @@ in {
     vim
     vimPlugins.vim-nix
     git
+    git-crypt # Encrypts local.nix in the repo
     tree
     htop
     iotop
