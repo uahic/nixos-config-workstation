@@ -70,14 +70,20 @@ in {
       '';
     };
 
-    home.activation.copySshConfig = lib.mkAfter ''
-      if [ -L "$HOME/.ssh/config" ]; then
-        target=$(readlink "$HOME/.ssh/config")
-        rm "$HOME/.ssh/config"
-        cp "$target" "$HOME/.ssh/config"
-        chmod 600 "$HOME/.ssh/config"
-      fi
-    '';
+    # Must run after linkGeneration (which creates the symlink); ssh rejects
+    # a config owned by nobody in the Nix store. lib.mkAfter does NOT order DAG entries.
+    home.activation.copySshConfig = {
+      after = ["linkGeneration"];
+      before = [];
+      data = ''
+        if [ -L "$HOME/.ssh/config" ]; then
+          target=$(readlink "$HOME/.ssh/config")
+          rm "$HOME/.ssh/config"
+          cp "$target" "$HOME/.ssh/config"
+          chmod 600 "$HOME/.ssh/config"
+        fi
+      '';
+    };
 
     # Swap ALT und WIN Taste in Gnome
     dconf.settings = {
