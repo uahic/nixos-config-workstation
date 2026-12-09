@@ -41,13 +41,33 @@ in {
           port = 22;
           forwardX11 = true;
         };
-        "plutos-prod" = {
+        "plutos-prod 85.215.210.61" = {
+          hostname = "85.215.210.61";
+          user = "root";
+          identityFile = "~/.ssh/ionos";
+          identitiesOnly = true;
+        };
+        "plutos-deploy" = {
           hostname = "85.215.210.61";
           user = "deployer";
-          identityFile = "~/.ssh/plutos_prod";
+          identityFile = "~/.ssh/ionos";
           identitiesOnly = true;
         };
       };
+    };
+
+    # ~/.ssh/config is a real file (copied below), not Home Manager's symlink,
+    # so Home Manager would refuse to replace it ("would be clobbered").
+    # Move the previous copy aside first; hand edits survive in config.prev.
+    # (Same as lib.hm.dag.entryBefore, which this NixOS-level lib lacks.)
+    home.activation.moveSshConfig = {
+      before = ["checkLinkTargets"];
+      after = [];
+      data = ''
+        if [ -f "$HOME/.ssh/config" ] && [ ! -L "$HOME/.ssh/config" ]; then
+          mv "$HOME/.ssh/config" "$HOME/.ssh/config.prev"
+        fi
+      '';
     };
 
     home.activation.copySshConfig = lib.mkAfter ''

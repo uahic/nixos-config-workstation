@@ -65,4 +65,13 @@ in {
   };
 
   environment.etc."firefox/policies/policies.json".target = "librewolf/policies/policies.json";
+
+  # LibreWolf als Standardbrowser
+  xdg.mime.defaultApplications = lib.genAttrs [
+    "text/html"
+    "application/xhtml+xml"
+    "x-scheme-handler/http"
+    "x-scheme-handler/https"
+  ] (_: "librewolf.desktop");
+  environment.sessionVariables.BROWSER = "librewolf";
 }
